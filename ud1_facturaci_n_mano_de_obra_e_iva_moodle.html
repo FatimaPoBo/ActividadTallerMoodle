@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UD1: Facturación, Mano de Obra e IVA - ACT Taller</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #090d16; color: #f8fafc; }
+        .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-950 text-slate-100 selection:bg-amber-500 selection:text-slate-950">
+
+    <!-- CABECERA -->
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40 shadow-lg">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-base shadow-md shadow-amber-500/20">
+                    UD1
+                </div>
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">2º CFGB · Ámbito Científico-Tecnológico</span>
+                    <h1 class="text-lg sm:text-xl font-bold text-white leading-tight">Facturación, Mano de Obra e IVA en el Taller</h1>
+                </div>
+            </div>
+
+            <!-- Panel Alumno y Puntuación -->
+            <div class="flex flex-wrap items-center gap-2.5 bg-slate-950/90 px-3 py-2 rounded-xl border border-slate-800">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-xs text-slate-400">Alumno/a:</span>
+                    <input type="text" id="student-name" placeholder="Nombre y apellidos..." 
+                        class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500 w-36 sm:w-44">
+                </div>
+                <div class="h-4 w-px bg-slate-800 hidden sm:block"></div>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-xs text-slate-400">Aciertos:</span>
+                    <span id="score-display" class="font-mono-tech font-bold text-amber-400 text-sm">0 / 4</span>
+                </div>
+                <button onclick="generateAllProblems()" title="Generar nuevos números aleatorios" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition border border-slate-700">
+                    🔄 Nuevos datos
+                </button>
+                <button onclick="openSummaryModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition shadow">
+                    Entregar / Nota
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+        <!-- Chuleta de Fórmulas UD1 -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3 mb-4">
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                    <span class="text-amber-400">📋</span> Guía Rápida de Facturación de Taller
+                </h2>
+                <span class="text-xs font-mono-tech text-slate-400 bg-slate-950 px-2.5 py-1 rounded-md border border-slate-800">
+                    ID Sesión Única: <strong id="session-id" class="text-amber-400">----</strong>
+                </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                    <p class="font-bold text-amber-400 mb-1">1. Minutos a Horas Decimales</p>
+                    <p class="text-slate-300 leading-relaxed">Divide los minutos entre 60:<br><span class="font-mono-tech text-white">15m = 0,25h | 30m = 0,5h | 45m = 0,75h</span></p>
+                </div>
+                <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                    <p class="font-bold text-amber-400 mb-1">2. Descuento en Recambios</p>
+                    <p class="text-slate-300 leading-relaxed">Se resta al precio de la pieza:<br><span class="font-mono-tech text-white">Dto (€) = Precio × (% / 100)</span></p>
+                </div>
+                <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                    <p class="font-bold text-amber-400 mb-1">3. Base Imponible e IVA (21%)</p>
+                    <p class="text-slate-300 leading-relaxed"><span class="font-mono-tech text-white">Base = Mano Obra + Piezas netas</span><br><span class="font-mono-tech text-emerald-400">Total = Base × 1,21</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- GRID DE 4 RETOS ALEATORIOS -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+            <!-- RETO 1: Conversión de tiempos -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q1">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-amber-400">EJERCICIO 1 · PARTES DE TRABAJO</span>
+                        <span id="status-q1" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                    </div>
+                    <p id="text-q1" class="text-sm text-slate-200 mb-4 leading-relaxed"></p>
+                </div>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2">
+                        <input type="number" step="0.01" id="input-q1" placeholder="Ej: 2.25" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-tech focus:outline-none focus:border-amber-500">
+                        <span class="text-sm font-bold text-slate-400 px-1">horas</span>
+                        <button onclick="verify('q1')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                            Comprobar
+                        </button>
+                    </div>
+                    <div id="fb-q1" class="hidden text-xs p-3 rounded-xl leading-relaxed"></div>
+                </div>
+            </div>
+
+            <!-- RETO 2: Coste Mano de Obra -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q2">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-amber-400">EJERCICIO 2 · MANO DE OBRA</span>
+                        <span id="status-q2" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                    </div>
+                    <p id="text-q2" class="text-sm text-slate-200 mb-4 leading-relaxed"></p>
+                </div>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2">
+                        <input type="number" step="0.01" id="input-q2" placeholder="Importe en €" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-tech focus:outline-none focus:border-amber-500">
+                        <span class="text-sm font-bold text-slate-400 px-1">€</span>
+                        <button onclick="verify('q2')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                            Comprobar
+                        </button>
+                    </div>
+                    <div id="fb-q2" class="hidden text-xs p-3 rounded-xl leading-relaxed"></div>
+                </div>
+            </div>
+
+            <!-- RETO 3: Descuentos en Recambios -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q3">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-amber-400">EJERCICIO 3 · DESCUENTO RECAMBIOS</span>
+                        <span id="status-q3" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                    </div>
+                    <p id="text-q3" class="text-sm text-slate-200 mb-4 leading-relaxed"></p>
+                </div>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2">
+                        <input type="number" step="0.01" id="input-q3" placeholder="Precio tras dto." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-tech focus:outline-none focus:border-amber-500">
+                        <span class="text-sm font-bold text-slate-400 px-1">€</span>
+                        <button onclick="verify('q3')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                            Comprobar
+                        </button>
+                    </div>
+                    <div id="fb-q3" class="hidden text-xs p-3 rounded-xl leading-relaxed"></div>
+                </div>
+            </div>
+
+            <!-- RETO 4: Factura Completa -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q4">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30">EJERCICIO 4 · FACTURA COMPLETA</span>
+                        <span id="status-q4" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                    </div>
+                    <div id="text-q4" class="mb-3"></div>
+                </div>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2">
+                        <input type="number" step="0.01" id="input-q4" placeholder="Total con IVA (€)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-tech focus:outline-none focus:border-amber-500">
+                        <span class="text-sm font-bold text-slate-400 px-1">€</span>
+                        <button onclick="verify('q4')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                            Comprobar
+                        </button>
+                    </div>
+                    <div id="fb-q4" class="hidden text-xs p-3 rounded-xl leading-relaxed"></div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- MODAL DE INFORME PARA MOODLE -->
+    <div id="summary-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div>
+                    <span class="text-xs font-bold uppercase text-amber-400">Actividad UD1 · Moodle</span>
+                    <h3 class="text-lg font-bold text-white">Boletín de Calificación Individual</h3>
+                </div>
+                <button onclick="closeSummaryModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800">✕</button>
+            </div>
+
+            <div class="bg-slate-950 rounded-xl p-4 border border-slate-800 space-y-2.5 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Alumno/a:</span>
+                    <span id="modal-student" class="font-bold text-white">Sin identificar</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Código de ejercicio único:</span>
+                    <span id="modal-code" class="font-mono-tech font-bold text-amber-400">----</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Retos superados:</span>
+                    <span id="modal-hits" class="font-mono-tech font-bold text-white">0 / 4</span>
+                </div>
+                <div class="border-t border-slate-800 pt-2.5 flex justify-between items-center">
+                    <span class="font-bold text-slate-200">Nota UD1 (sobre 10):</span>
+                    <span id="modal-grade" class="font-mono-tech text-2xl font-extrabold text-emerald-400">0,0 / 10</span>
+                </div>
+            </div>
+
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Pulsa <strong>"Copiar informe"</strong> y pégalo en el cuadro de texto de entrega de la tarea en el Aula Virtual (Moodle).
+            </p>
+
+            <div class="flex gap-2 justify-end pt-1">
+                <button onclick="copyReport()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+                    📋 Copiar informe para Moodle
+                </button>
+                <button onclick="closeSummaryModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-xl transition">
+                    Cerrar
+                </button>
+            </div>
+            <div id="copy-toast" class="hidden text-center text-xs text-emerald-400 font-semibold">
+                ✅ ¡Informe copiado! Ya puedes pegarlo en Moodle.
+            </div>
+        </div>
+    </div>
+
+    <footer class="border-t border-slate-900 py-4 text-center text-xs text-slate-500">
+        UD1: Facturación, Mano de Obra e IVA · 2º CFGB Mantenimiento de Vehículos (ACT)
+    </footer>
+
+    <script>
+        let problems = {};
+        let solved = { q1: false, q2: false, q3: false, q4: false };
+        let sessionCode = "";
+
+        // Utilidad para elegir un elemento aleatorio de un array
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+        /**
+         * Genera una batería nueva de 4 problemas con cifras aleatorias únicas para el alumno
+         */
+        function generateAllProblems() {
+            solved = { q1: false, q2: false, q3: false, q4: false };
+            sessionCode = "UD1-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+            document.getElementById('session-id').textContent = sessionCode;
+
+            // Limpiar inputs y feedbacks visuales
+            ['q1', 'q2', 'q3', 'q4'].forEach(id => {
+                document.getElementById('input-' + id).value = '';
+                const fb = document.getElementById('fb-' + id);
+                fb.classList.add('hidden');
+                fb.textContent = '';
+                const st = document.getElementById('status-' + id);
+                st.textContent = 'Pendiente';
+                st.className = 'text-xs font-semibold text-slate-500';
+                document.getElementById('card-' + id).classList.remove('border-emerald-500/40');
+            });
+
+            // --- PROBLEMA 1: Conversión de minutos a horas decimales ---
+            const m1 = pick([15, 30, 45]);
+            const h2 = pick([1, 2, 3]);
+            const m2 = pick([15, 30, 45]);
+            const m3 = pick([15, 30]);
+            const totalMin = m1 + (h2 * 60 + m2) + m3;
+            const ans1 = +(totalMin / 60).toFixed(2);
+            problems.q1 = {
+                expected: ans1,
+                tol: 0.02,
+                explanation: `Sumamos todos los minutos: ${m1} min + (${h2}×60 + ${m2}) min + ${m3} min = ${totalMin} minutos. Dividimos entre 60: ${totalMin} ÷ 60 = ${ans1.toString().replace('.', ',')} horas.`
+            };
+            document.getElementById('text-q1').innerHTML = `En una orden de trabajo has empleado <strong>${m1} min</strong> en diagnosis, <strong>${h2} h y ${m2} min</strong> en desmontaje y montaje, y <strong>${m3} min</strong> en prueba final. ¿Cuántas <strong>horas decimales totales</strong> debes anotar?`;
+
+            // --- PROBLEMA 2: Cálculo de mano de obra ---
+            const rate = pick([36, 40, 42, 44, 48, 50]);
+            const hrs = pick([1, 2, 3, 4]);
+            const mins = pick([15, 30, 45]);
+            const decHours = hrs + (mins / 60);
+            const ans2 = +(decHours * rate).toFixed(2);
+            const tarea2 = pick(['kit de embrague', 'kit de distribución', 'amortiguadores delanteros', 'bomba de agua']);
+            problems.q2 = {
+                expected: ans2,
+                tol: 0.1,
+                explanation: `${hrs} h y ${mins} min = ${decHours.toString().replace('.', ',')} horas. Multiplicamos por la tarifa: ${decHours.toString().replace('.', ',')} h × ${rate} €/h = ${ans2.toFixed(2).replace('.', ',')} €.`
+            };
+            document.getElementById('text-q2').innerHTML = `La tarifa de mano de obra de este taller es de <strong>${rate} €/hora</strong> (sin IVA). Si cambiar un ${tarea2} ha llevado <strong>${hrs} horas y ${mins} minutos</strong>, ¿cuál es el coste de la mano de obra?`;
+
+            // --- PROBLEMA 3: Descuento en recambios ---
+            const pieza3 = pick(['compresor de A/C', 'alternador nuevo', 'turbocompresor', 'catalizador', 'faro delantero LED']);
+            const precio3 = pick([180, 220, 240, 260, 280, 320, 350, 400]);
+            const dto3 = pick([10, 15, 20, 25]);
+            const ahorro3 = +(precio3 * (dto3 / 100)).toFixed(2);
+            const ans3 = +(precio3 - ahorro3).toFixed(2);
+            problems.q3 = {
+                expected: ans3,
+                tol: 0.1,
+                explanation: `Descuento: ${precio3} € × (${dto3}/100) = ${ahorro3.toFixed(2).replace('.', ',')} €. Precio neto: ${precio3} - ${ahorro3.toFixed(2).replace('.', ',')} = ${ans3.toFixed(2).replace('.', ',')} €.`
+            };
+            document.getElementById('text-q3').innerHTML = `Un ${pieza3} tiene un precio de tarifa de <strong>${precio3} €</strong>. El proveedor nos hace un <strong>${dto3}% de descuento</strong>. ¿Cuál es el precio final de la pieza tras el descuento (antes de IVA)?`;
+
+            // --- PROBLEMA 4: Factura completa con IVA 21% ---
+            const h4 = pick([1.5, 2, 2.5, 3]);
+            const tarifa4 = pick([40, 44, 48]);
+            const mo4 = +(h4 * tarifa4).toFixed(2);
+            const mat4 = pick([80, 90, 100, 120, 140, 150]);
+            const dto4 = pick([10, 15, 20]);
+            const matNeto4 = +(mat4 * (1 - dto4 / 100)).toFixed(2);
+            const base4 = +(mo4 + matNeto4).toFixed(2);
+            const ans4 = +(base4 * 1.21).toFixed(2);
+            problems.q4 = {
+                expected: ans4,
+                tol: 0.15,
+                explanation: `Mano de obra: ${h4.toString().replace('.', ',')} h × ${tarifa4} € = ${mo4} €. Materiales con ${dto4}% dto: ${matNeto4.toFixed(2).replace('.', ',')} €. Base Imponible: ${mo4} + ${matNeto4.toFixed(2).replace('.', ',')} = ${base4.toFixed(2).replace('.', ',')} €. Total con 21% IVA: ${base4.toFixed(2).replace('.', ',')} × 1,21 = ${ans4.toFixed(2).replace('.', ',')} €.`
+            };
+            document.getElementById('text-q4').innerHTML = `
+                <div class="bg-slate-950 rounded-xl p-3 border border-slate-800 text-xs space-y-1 font-mono-tech mb-2">
+                    <div class="flex justify-between"><span>• Mano de obra (${h4.toString().replace('.', ',')} h × ${tarifa4} €/h):</span><span class="text-slate-300">${mo4.toFixed(2).replace('.', ',')} €</span></div>
+                    <div class="flex justify-between"><span>• Kit revisión y aceite (tarifa):</span><span class="text-slate-300">${mat4.toFixed(2).replace('.', ',')} €</span></div>
+                    <div class="flex justify-between text-amber-400"><span>• Descuento en materiales:</span><span>${dto4}%</span></div>
+                    <div class="flex justify-between text-emerald-400"><span>• Impuesto aplicable (IVA):</span><span>21%</span></div>
+                </div>
+                <p class="text-sm text-slate-200">Calcula el <strong>TOTAL A PAGAR</strong> por el cliente (IVA incluido):</p>
+            `;
+
+            updateScore();
+        }
+
+        function verify(qId) {
+            const inputEl = document.getElementById('input-' + qId);
+            const userVal = parseFloat(inputEl.value.replace(',', '.'));
+            const fbEl = document.getElementById('fb-' + qId);
+            const statusEl = document.getElementById('status-' + qId);
+            const cardEl = document.getElementById('card-' + qId);
+
+            if (isNaN(userVal)) {
+                fbEl.className = 'text-xs p-3 rounded-xl border bg-rose-950/80 text-rose-300 border-rose-700';
+                fbEl.textContent = '⚠️ Escribe un número antes de comprobar.';
+                return;
+            }
+
+            const prob = problems[qId];
+            const isCorrect = Math.abs(userVal - prob.expected) <= prob.tol;
+            solved[qId] = isCorrect;
+
+            if (isCorrect) {
+                fbEl.className = 'text-xs p-3 rounded-xl border bg-emerald-950/80 text-emerald-300 border-emerald-700';
+                fbEl.textContent = '✅ ¡Correcto! ' + prob.explanation;
+                statusEl.textContent = 'Superado ✓';
+                statusEl.className = 'text-xs font-bold text-emerald-400';
+                cardEl.classList.add('border-emerald-500/40');
+            } else {
+                fbEl.className = 'text-xs p-3 rounded-xl border bg-rose-950/80 text-rose-300 border-rose-700';
+                fbEl.textContent = `❌ Incorrecto (pusiste ${userVal}). Revisa el cálculo: ${prob.explanation}`;
+                statusEl.textContent = 'Revisar ✗';
+                statusEl.className = 'text-xs font-bold text-rose-400';
+                cardEl.classList.remove('border-emerald-500/40');
+            }
+            updateScore();
+        }
+
+        function updateScore() {
+            const hits = Object.values(solved).filter(Boolean).length;
+            document.getElementById('score-display').textContent = `${hits} / 4`;
+        }
+
+        function openSummaryModal() {
+            const name = document.getElementById('student-name').value.trim() || 'Alumno/a sin identificar';
+            const hits = Object.values(solved).filter(Boolean).length;
+            const grade = ((hits / 4) * 10).toFixed(1).replace('.', ',');
+
+            document.getElementById('modal-student').textContent = name;
+            document.getElementById('modal-code').textContent = sessionCode;
+            document.getElementById('modal-hits').textContent = `${hits} / 4`;
+            document.getElementById('modal-grade').textContent = `${grade} / 10`;
+
+            const modal = document.getElementById('summary-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSummaryModal() {
+            const modal = document.getElementById('summary-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('copy-toast').classList.add('hidden');
+        }
+
+        function copyReport() {
+            const name = document.getElementById('student-name').value.trim() || 'Sin nombre';
+            const hits = Object.values(solved).filter(Boolean).length;
+            const grade = ((hits / 4) * 10).toFixed(1).replace('.', ',');
+            const text = `ENTREGA ACT - UD1 (FACTURACIÓN E IVA)\nAlumno/a: ${name}\nCódigo Sesión: ${sessionCode}\nAciertos: ${hits}/4\nCalificación: ${grade}/10`;
+
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+
+            document.getElementById('copy-toast').classList.remove('hidden');
+        }
+
+        // Inicializar problemas aleatorios al cargar
+        window.onload = generateAllProblems;
+    </script>
+</body>
+</html>

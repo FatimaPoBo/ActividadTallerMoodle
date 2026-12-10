@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Interactivo ACT - Taller Mecánico (2º CFGB)</title>
+    <!-- Tailwind CSS para diseño moderno y adaptable -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter y JetBrains Mono para datos técnicos -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #f8fafc;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Animaciones suaves para transiciones de pestañas y tarjetas */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.35s ease-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Estilo personalizado para inputs numéricos */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-950 text-slate-100 selection:bg-amber-500 selection:text-slate-950">
+
+    <!-- CABECERA / PANEL DE CONTROL DEL TALLER -->
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40 shadow-lg">
+        <div class="max-w-6xl mx-auto px-4 py-3 sm:py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-xl shadow-md shadow-amber-500/20">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437l1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008z" />
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">2º CFGB Mantenimiento de Vehículos</span>
+                    <h1 class="text-lg sm:text-xl font-bold text-white leading-tight">Taller Interactivo ACT: Diagnóstico y Cálculo</h1>
+                </div>
+            </div>
+
+            <!-- Marcador Global y Alumno -->
+            <div class="flex flex-wrap items-center gap-3 bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-slate-400">Mecánico/a:</span>
+                    <input type="text" id="student-name" placeholder="Escribe tu nombre..." 
+                        class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-sm text-white focus:outline-none focus:border-amber-500 w-36 sm:w-44">
+                </div>
+                <div class="h-5 w-px bg-slate-800 hidden sm:block"></div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-slate-400">Puntuación:</span>
+                    <span id="global-score" class="font-mono-tech font-bold text-amber-400 text-base">0 / 12</span>
+                </div>
+                <button onclick="openSummaryModal()" class="ml-auto sm:ml-1 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition shadow">
+                    Ver Informe
+                </button>
+            </div>
+        </div>
+
+        <!-- NAVEGACIÓN DE UNIDADES DIDÁCTICAS -->
+        <nav class="max-w-6xl mx-auto px-4 flex overflow-x-auto gap-2 pb-2 pt-1 no-scrollbar">
+            <button onclick="switchTab('ud1')" id="btn-ud1" class="nav-btn active flex-1 min-w-[200px] flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold transition border bg-amber-500/15 border-amber-500 text-amber-300">
+                <span class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-md bg-amber-500 text-slate-950 flex items-center justify-center font-bold text-xs">UD1</span>
+                    <span>Facturación e IVA</span>
+                </span>
+                <span id="badge-ud1" class="font-mono-tech text-xs bg-slate-900 px-2 py-0.5 rounded-md text-slate-300">0/4</span>
+            </button>
+
+            <button onclick="switchTab('ud2')" id="btn-ud2" class="nav-btn flex-1 min-w-[200px] flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold transition border bg-slate-800/50 border-slate-700/70 text-slate-400 hover:text-slate-200">
+                <span class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-md bg-slate-700 text-slate-200 flex items-center justify-center font-bold text-xs">UD2</span>
+                    <span>Metrología y Unidades</span>
+                </span>
+                <span id="badge-ud2" class="font-mono-tech text-xs bg-slate-900 px-2 py-0.5 rounded-md text-slate-400">0/4</span>
+            </button>
+
+            <button onclick="switchTab('ud3')" id="btn-ud3" class="nav-btn flex-1 min-w-[200px] flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold transition border bg-slate-800/50 border-slate-700/70 text-slate-400 hover:text-slate-200">
+                <span class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-md bg-slate-700 text-slate-200 flex items-center justify-center font-bold text-xs">UD3</span>
+                    <span>Fluidos e Hidráulica</span>
+                </span>
+                <span id="badge-ud3" class="font-mono-tech text-xs bg-slate-900 px-2 py-0.5 rounded-md text-slate-400">0/4</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+
+        <!-- ===================================================================== -->
+        <!-- UNIDAD DIDÁCTICA 1: FACTURACIÓN, MANO DE OBRA E IVA EN EL TALLER      -->
+        <!-- ===================================================================== -->
+        <section id="tab-ud1" class="tab-content active space-y-6">
+            <!-- Tarjeta de Resumen Teórico UD1 -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-md">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4 mb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Unidad Didáctica 1</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white">Facturación, Mano de Obra e IVA en el Taller</h2>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-amber-500/10 text-amber-300 border border-amber-500/30 px-3 py-1.5 rounded-lg">
+                        💡 Regla de oro: Primero descuentos, al final el 21% de IVA
+                    </span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800/80">
+                        <p class="font-bold text-amber-400 mb-1">1. Minutos a Horas Decimales</p>
+                        <p class="text-slate-300 text-xs leading-relaxed">Divide los minutos entre 60:<br><span class="font-mono-tech text-white">15 min = 0,25 h | 30 min = 0,5 h | 45 min = 0,75 h</span></p>
+                    </div>
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800/80">
+                        <p class="font-bold text-amber-400 mb-1">2. Descuento en Recambios</p>
+                        <p class="text-slate-300 text-xs leading-relaxed">Se resta al precio de la pieza:<br><span class="font-mono-tech text-white">Dto (€) = Precio × (% / 100)</span></p>
+                    </div>
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800/80">
+                        <p class="font-bold text-amber-400 mb-1">3. Base Imponible e IVA (21%)</p>
+                        <p class="text-slate-300 text-xs leading-relaxed"><span class="font-mono-tech text-white">Base = Mano Obra + Recambios netos</span><br><span class="font-mono-tech text-emerald-400">Total = Base × 1,21</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid de 4 Retos UD1 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <!-- Reto 1.1: Conversión de tiempos -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q1_1">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-amber-400">RETO 1.1 · PARTES DE TRABAJO</span>
+                            <span id="status-q1_1" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                        </div>
+                        <p class="text-sm text-slate-200 mb-4 leading-relaxed">
+                            En una orden de reparación has invertido <strong>30 min</strong> en diagnosis, <strong>1 h y 45 min</strong> en sustituir un alternador y <strong>15 min</strong> en prueba dinámica. ¿Cuántas <strong>horas decimales totales</strong> debes imputar en la factura?
+                        </p>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2">
+                            <input type="number" step="0.01" id="input-q1_1" placeholder="Ej: 2.5" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-tech focus:outline-none focus:border-amber-500">
+                            <span class="text-sm font-bold text-slate-400 px-2">horas</span>
+                            <button onclick="checkNumeric('q1_1', 2.5, 0.02, 'ud1', '30 min (0,5 h) + 105 min (1,75 h) + 15 min (0,25 h) = 150 min. Dividido entre 60 = 2,50 horas.')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                                Comprobar
+                            </button>
+                        </div>
+                        <div id="fb-q1_1" class="hidden text-xs p-3 rounded-xl"></div>
+                    </div>
+                </div>
+
+                <!-- Reto 1.2: Cálculo de Mano de Obra -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q1_2">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-amber-400">RETO 1.2 · COSTE MANO DE OBRA</span>
+                            <span id="status-q1_2" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                        </div>
+                        <p class="text-sm text-slate-200 mb-4 leading-relaxed">
+                            La tarifa oficial del taller es de <strong>44 €/hora</strong> (sin IVA). Si el cambio de un kit de embrague ha llevado <strong>4 horas y 15 minutos</strong>, ¿cuál es el importe de la mano de obra?
+                        </p>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2">
+                            <input type="number" step="0.01" id="input-q1_2" placeholder="Importe en €" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-tech focus:outline-none focus:border-amber-500">
+                            <span class="text-sm font-bold text-slate-400 px-2">€</span>
+                            <button onclick="checkNumeric('q1_2', 187, 0.1, 'ud1', '4 h y 15 min = 4,25 horas. Multiplicamos: 4,25 h × 44 €/h = 187,00 € (sin IVA).')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                                Comprobar
+                            </button>
+                        </div>
+                        <div id="fb-q1_2" class="hidden text-xs p-3 rounded-xl"></div>
+                    </div>
+                </div>
+
+                <!-- Reto 1.3: Descuentos en Recambios -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q1_3">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-amber-400">RETO 1.3 · RECAMBIOS Y DESCUENTOS</span>
+                            <span id="status-q1_3" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                        </div>
+                        <p class="text-sm text-slate-200 mb-4 leading-relaxed">
+                            Un compresor de aire acondicionado tiene un precio de tarifa de <strong>320 €</strong>. El recambista nos aplica un <strong>15% de descuento comercial</strong>. ¿Cuál es el precio neto de la pieza tras el descuento (antes de IVA)?
+                        </p>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2">
+                            <input type="number" step="0.01" id="input-q1_3" placeholder="Precio tras dto." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-tech focus:outline-none focus:border-amber-500">
+                            <span class="text-sm font-bold text-slate-400 px-2">€</span>
+                            <button onclick="checkNumeric('q1_3', 272, 0.1, 'ud1', 'Descuento: 320 × 0,15 = 48 €. Precio neto: 320 - 48 = 272 € (o directamente 320 × 0,85 = 272 €).')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                                Comprobar
+                            </button>
+                        </div>
+                        <div id="fb-q1_3" class="hidden text-xs p-3 rounded-xl"></div>
+                    </div>
+                </div>
+
+                <!-- Reto 1.4: Liquidación de Factura Completa -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q1_4">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30">RETO 1.4 · FACTURA FINAL DE TALLER</span>
+                            <span id="status-q1_4" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                        </div>
+                        <div class="bg-slate-950 rounded-xl p-3 mb-3 border border-slate-800 text-xs space-y-1 font-mono-tech">
+                            <div class="flex justify-between"><span>• Mano de obra (2 h × 40 €/h):</span><span class="text-slate-300">80,00 €</span></div>
+                            <div class="flex justify-between"><span>• Aceite y filtros (tarifa):</span><span class="text-slate-300">100,00 €</span></div>
+                            <div class="flex justify-between text-amber-400"><span>• Descuento en materiales:</span><span>10%</span></div>
+                            <div class="flex justify-between text-emerald-400"><span>• Impuesto aplicable (IVA):</span><span>21%</span></div>
+                        </div>
+                        <p class="text-sm text-slate-200 mb-3">Calcula el <strong>TOTAL A PAGAR</strong> por el cliente con IVA incluido:</p>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2">
+                            <input type="number" step="0.01" id="input-q1_4" placeholder="Total factura (€)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-tech focus:outline-none focus:border-amber-500">
+                            <span class="text-sm font-bold text-slate-400 px-2">€</span>
+                            <button onclick="checkNumeric('q1_4', 205.70, 0.15, 'ud1', 'Mano obra: 80 €. Materiales con 10% dto: 90 €. Base Imponible: 80 + 90 = 170 €. Total con 21% IVA: 170 × 1,21 = 205,70 €.')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                                Comprobar
+                            </button>
+                        </div>
+                        <div id="fb-q1_4" class="hidden text-xs p-3 rounded-xl"></div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- UNIDAD DIDÁCTICA 2: METROLOGÍA Y UNIDADES DE TALLER                   -->
+        <!-- ===================================================================== -->
+        <section id="tab-ud2" class="tab-content space-y-6">
+            <!-- Tarjeta de Resumen Teórico UD2 -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-md">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4 mb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Unidad Didáctica 2</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white">Metrología y Conversión de Unidades de Taller</h2>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-sky-500/10 text-sky-300 border border-sky-500/30 px-3 py-1.5 rounded-lg">
+                        📏 Sistema Internacional (SI) vs. Sistema Anglosajón
+                    </span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800/80">
+                        <p class="font-bold text-sky-400 mb-1">Presión Neumáticos</p>
+                        <p class="font-mono-tech text-xs text-white">1 bar ≈ 14,5 PSI</p>
+                        <p class="text-slate-400 text-xs mt-1">De PSI a bar → Divide entre 14,5</p>
+                    </div>
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800/80">
+                        <p class="font-bold text-sky-400 mb-1">Par de Apriete (Dinamométrica)</p>
+                        <p class="font-mono-tech text-xs text-white">1 lb·ft = 1,356 N·m</p>
+                        <p class="text-slate-400 text-xs mt-1">De lb·ft a N·m → Multiplica por 1,356</p>
+                    </div>
+                    <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800/80">
+                        <p class="font-bold text-sky-400 mb-1">Longitud y Tolerancias</p>
+                        <p class="font-mono-tech text-xs text-white">1 pulgada (") = 25,4 mm</p>
+                        <p class="text-slate-400 text-xs mt-1">1 metro = 1.000 mm | 1 mm = 1.000 µm</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid de 4 Retos UD2 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- Reto 2.1: Presión de neumáticos PSI a bar -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q2_1">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-sky-400">RETO 2.1 · MANÓMETRO NEUMÁTICOS</span>
+                            <span id="status-q2_1" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                        </div>
+                        <p class="text-sm text-slate-200 mb-4 leading-relaxed">
+                            Llega un vehículo importado de EE.UU. La pegatina de la puerta indica inflar las ruedas a <strong>35 PSI</strong>. El manómetro del taller mide en <strong>bares</strong>. ¿A cuántos bares debes inflarlas? (Redondea a 1 decimal).
+                        </p>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2">
+                            <input type="number" step="0.1" id="input-q2_1" placeholder="Ej: 2.4" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-tech focus:outline-none focus:border-sky-500">
+                            <span class="text-sm font-bold text-slate-400 px-2">bar</span>
+                            <button onclick="checkNumeric('q2_1', 2.4, 0.06, 'ud2', '35 PSI ÷ 14,5 = 2,41 bar (aproximadamente 2,4 bar). Si lo dejásemos en 1,8 bar circularía subinflado y gastaría los flancos.')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                                Comprobar
+                            </button>
+                        </div>
+                        <div id="fb-q2_1" class="hidden text-xs p-3 rounded-xl"></div>
+                    </div>
+                </div>
+
+                <!-- Reto 2.2: Llave dinamométrica lb-ft a N-m -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q2_2">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-sky-400">RETO 2.2 · LLAVE DINAMOMÉTRICA</span>
+                            <span id="status-q2_2" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                        </div>
+                        <p class="text-sm text-slate-200 mb-4 leading-relaxed">
+                            El manual técnico indica apretar los tornillos de culata a <strong>85 lb·ft</strong> (libras-pie). Nuestra llave dinamométrica marca en <strong>N·m</strong>. ¿A qué valor exacto debes ajustarla? (<span class="font-mono-tech text-xs">1 lb·ft = 1,356 N·m</span>).
+                        </p>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2">
+                            <input type="number" step="0.1" id="input-q2_2" placeholder="Par en N·m" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-tech focus:outline-none focus:border-sky-500">
+                            <span class="text-sm font-bold text-slate-400 px-2">N·m</span>
+                            <button onclick="checkNumeric('q2_2', 115.26, 0.5, 'ud2', '85 lb·ft × 1,356 = 115,26 N·m. Apretar con dinamométrica evita partir espárragos o deformar la culata.')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                                Comprobar
+                            </button>
+                        </div>
+                        <div id="fb-q2_2" class="hidden text-xs p-3 rounded-xl"></div>
+                    </div>
+                </div>
+
+                <!-- Reto 2.3: Llantas pulgadas a mm -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q2_3">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-sky-400">RETO 2.3 · DIÁMETRO DE LLANTA</span>
+                            <span id="status-q2_3" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                        </div>
+                        <p class="text-sm text-slate-200 mb-4 leading-relaxed">
+                            Un cliente monta unas llantas de aleación de <strong>18 pulgadas (18")</strong>. Para verificar el espacio en el paso de rueda en el plano técnico, convierte ese diámetro a <strong>milímetros (mm)</strong>. (<span class="font-mono-tech text-xs">1" = 25,4 mm</span>).
+                        </p>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2">
+                            <input type="number" step="0.1" id="input-q2_3" placeholder="Diámetro en mm" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-tech focus:outline-none focus:border-sky-500">
+                            <span class="text-sm font-bold text-slate-400 px-2">mm</span>
+                            <button onclick="checkNumeric('q2_3', 457.2, 0.5, 'ud2', '18 pulgadas × 25,4 mm/pulgada = 457,2 mm (45,72 cm).')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                                Comprobar
+                            </button>
+                        </div>
+                        <div id="fb-q2_3" class="hidden text-xs p-3 rounded-xl"></div>
+                    </div>
+                </div>
+
+                <!-- Reto 2.4: Micrómetro y tolerancia de disco de freno (Selección múltiple) -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q2_4">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30">RETO 2.4 · MICRÓMETRO Y TOLERANCIA</span>
+                            <span id="status-q2_4" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                        </div>
+                        <p class="text-sm text-slate-200 mb-3 leading-relaxed">
+                            Mides con el micrómetro el grosor de un disco de freno y obtienes <strong class="font-mono-tech text-sky-300">0,0215 m</strong>. El fabricante indica: <em>Grosor nuevo = 25 mm | Mínimo (MIN TH) = 22 mm</em>. ¿Qué diagnóstico es correcto?
+                        </p>
+                    </div>
+                    <div class="space-y-2" id="options-q2_4">
+                        <button onclick="checkChoice('q2_4', false, 'ud2', '¡Cuidado! 0,0215 m × 1.000 = 21,5 mm. Está por debajo del límite mínimo de seguridad de 22 mm.')" class="w-full text-left text-xs sm:text-sm p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">
+                            A) Mide 215 mm, está nuevo y puede seguir circulando.
+                        </button>
+                        <button onclick="checkChoice('q2_4', true, 'ud2', '¡Exacto! 0,0215 m = 21,5 mm. Como es menor que el límite MIN TH (22 mm), el disco tiene desgaste excesivo y debe sustituirse por seguridad.')" class="w-full text-left text-xs sm:text-sm p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">
+                            B) Mide 21,5 mm; está por debajo del mínimo (22 mm) y debe sustituirse.
+                        </button>
+                        <button onclick="checkChoice('q2_4', false, 'ud2', 'Revisa la conversión: para pasar de metros a milímetros se multiplica por 1.000 (0,0215 × 1.000 = 21,5 mm).')" class="w-full text-left text-xs sm:text-sm p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">
+                            C) Mide 22,5 mm; aún le queda 0,5 mm de vida útil.
+                        </button>
+                        <div id="fb-q2_4" class="hidden text-xs p-3 rounded-xl mt-2"></div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- UNIDAD DIDÁCTICA 3: FÍSICA DE FLUIDOS Y SISTEMAS HIDRÁULICOS          -->
+        <!-- ===================================================================== -->
+        <section id="tab-ud3" class="tab-content space-y-6">
+            <!-- Tarjeta de Resumen Teórico UD3 + Mini Simulador Visual Pascal -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-md">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4 mb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Unidad Didáctica 3</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white">Física de Fluidos y Sistemas Hidráulicos</h2>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-lg">
+                         hydraulic · Los líquidos son incompresibles (Principio de Pascal)
+                    </span>
+                </div>
+
+                <!-- Simulador Interactivo Visual de Pascal en Taller -->
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+                    <div class="flex flex-col lg:flex-row items-center justify-between gap-6">
+                        <div class="space-y-2 max-w-md">
+                            <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Banco de Pruebas Interactivo: Principio de Pascal</span>
+                            <h3 class="text-base font-bold text-white">Comprueba cómo multiplica fuerza el elevador</h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                Ajusta la fuerza en el pedal (<span class="font-mono-tech text-white">F₁</span>) sobre el émbolo pequeño (<span class="font-mono-tech text-white">S₁ = 8 cm²</span>) y observa la fuerza resultante (<span class="font-mono-tech text-emerald-400">F₂</span>) en el pistón elevador (<span class="font-mono-tech text-white">S₂ = 400 cm²</span>).
+                            </p>
+                            <div class="pt-2">
+                                <label class="flex justify-between text-xs font-semibold mb-1">
+                                    <span>Fuerza en bomba hidráulica (F₁):</span>
+                                    <span id="sim-f1-val" class="font-mono-tech text-emerald-400">250 N</span>
+                                </label>
+                                <input type="range" id="sim-f1-slider" min="50" max="400" step="10" value="250" oninput="updatePascalSim()" class="w-full accent-emerald-500 cursor-pointer">
+                            </div>
+                        </div>
+
+                        <!-- Lecturas digitales del simulador -->
+                        <div class="grid grid-cols-3 gap-3 w-full lg:w-auto text-center">
+                            <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl">
+                                <span class="block text-[11px] text-slate-400">Presión Circuito (P)</span>
+                                <span id="sim-p-val" class="font-mono-tech text-sm sm:text-base font-bold text-sky-400">31,25 N/cm²</span>
+                                <span id="sim-bar-val" class="block font-mono-tech text-[11px] text-slate-500">3,13 bar</span>
+                            </div>
+                            <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl">
+                                <span class="block text-[11px] text-slate-400">Fuerza Salida (F₂)</span>
+                                <span id="sim-f2-val" class="font-mono-tech text-sm sm:text-base font-bold text-emerald-400">12.500 N</span>
+                                <span id="sim-kg-val" class="block font-mono-tech text-[11px] text-slate-500">≈ 1.250 kgf</span>
+                            </div>
+                            <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl flex flex-col justify-center">
+                                <span class="block text-[11px] text-slate-400">¿Levanta coche 1.200 kg?</span>
+                                <span id="sim-lift-status" class="text-xs font-extrabold text-emerald-400 mt-1">✅ SÍ LEVANTA</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid de 4 Retos UD3 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- Reto 3.1: Presión P = F / S -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q3_1">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-emerald-400">RETO 3.1 · PRENSA DE TALLER (P = F/S)</span>
+                            <span id="status-q3_1" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                        </div>
+                        <p class="text-sm text-slate-200 mb-4 leading-relaxed">
+                            Una prensa hidráulica ejerce una fuerza de <strong>400 N</strong> sobre un extractor cuya punta tiene una superficie de <strong>0,005 m²</strong>. Calcula la presión ejercida en <strong>kiloPascales (kPa)</strong>. (<span class="font-mono-tech text-xs">1 kPa = 1.000 Pa</span>).
+                        </p>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2">
+                            <input type="number" step="0.1" id="input-q3_1" placeholder="Presión en kPa" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-tech focus:outline-none focus:border-emerald-500">
+                            <span class="text-sm font-bold text-slate-400 px-2">kPa</span>
+                            <button onclick="checkNumeric('q3_1', 80, 0.5, 'ud3', 'P = F / S = 400 N / 0,005 m² = 80.000 Pa. Dividiendo entre 1.000 obtenemos 80 kPa (0,8 bar).')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                                Comprobar
+                            </button>
+                        </div>
+                        <div id="fb-q3_1" class="hidden text-xs p-3 rounded-xl"></div>
+                    </div>
+                </div>
+
+                <!-- Reto 3.2: Circuito de frenado (F2 = P * S2) -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q3_2">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-emerald-400">RETO 3.2 · PINZA DE FRENO HIDRÁULICA</span>
+                            <span id="status-q3_2" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                        </div>
+                        <p class="text-sm text-slate-200 mb-4 leading-relaxed">
+                            Al pisar el freno se genera una presión de <strong>150 N/cm²</strong> en el circuito. Si el pistón de la pinza de freno tiene una superficie de <strong>24 cm²</strong>, ¿qué <strong>fuerza total (F₂)</strong> empuja la pastilla contra el disco?
+                        </p>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2">
+                            <input type="number" step="1" id="input-q3_2" placeholder="Fuerza en N" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-tech focus:outline-none focus:border-emerald-500">
+                            <span class="text-sm font-bold text-slate-400 px-2">N</span>
+                            <button onclick="checkNumeric('q3_2', 3600, 5, 'ud3', 'Despejando F₂ = P × S₂ = 150 N/cm² × 24 cm² = 3.600 N (unos 360 kgf de apriete sobre el disco).')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                                Comprobar
+                            </button>
+                        </div>
+                        <div id="fb-q3_2" class="hidden text-xs p-3 rounded-xl"></div>
+                    </div>
+                </div>
+
+                <!-- Reto 3.3: Densidad de fluidos -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q3_3">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-emerald-400">RETO 3.3 · DENSIDAD ACEITE MOTOR</span>
+                            <span id="status-q3_3" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                        </div>
+                        <p class="text-sm text-slate-200 mb-4 leading-relaxed">
+                            La densidad (ρ) del aceite sintético 5W30 es de <strong>0,88 kg/L</strong>. Si en un mantenimiento rellenamos el cárter con una garrafa completa de <strong>5 litros</strong>, ¿cuántos <strong>kilogramos (kg)</strong> de masa añadimos?
+                        </p>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2">
+                            <input type="number" step="0.01" id="input-q3_3" placeholder="Masa en kg" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-tech focus:outline-none focus:border-emerald-500">
+                            <span class="text-sm font-bold text-slate-400 px-2">kg</span>
+                            <button onclick="checkNumeric('q3_3', 4.4, 0.05, 'ud3', 'Masa = Densidad × Volumen = 0,88 kg/L × 5 L = 4,4 kg (pesa menos que 5 L de agua porque el aceite es menos denso).')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                                Comprobar
+                            </button>
+                        </div>
+                        <div id="fb-q3_3" class="hidden text-xs p-3 rounded-xl"></div>
+                    </div>
+                </div>
+
+                <!-- Reto 3.4: Diagnóstico de avería hidráulica (Pedal esponjoso) -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q3_4">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">RETO 3.4 · DIAGNÓSTICO DE FRENOS</span>
+                            <span id="status-q3_4" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                        </div>
+                        <p class="text-sm text-slate-200 mb-3 leading-relaxed">
+                            Un cliente acude al taller porque al pisar el freno <strong>el pedal se hunde y se siente esponjoso</strong>. ¿Cuál es la causa física y la operación de taller necesaria?
+                        </p>
+                    </div>
+                    <div class="space-y-2" id="options-q3_4">
+                        <button onclick="checkChoice('q3_4', false, 'ud3', 'La valvulina SAE 80W90 es para cajas de cambios, no para circuitos de freno (que usan DOT 4 / DOT 5.1).')" class="w-full text-left text-xs sm:text-sm p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">
+                            A) Falta viscosidad; hay que rellenar el depósito con valvulina SAE 80W90.
+                        </button>
+                        <button onclick="checkChoice('q3_4', true, 'ud3', '¡Correcto! El aire es un gas compresible: al pisar el pedal, la burbuja se comprime en lugar de transmitir presión. Hay que purgar el circuito empezando por la rueda más lejana a la bomba.')" class="w-full text-left text-xs sm:text-sm p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">
+                            B) Hay burbujas de aire (gas compresible) en el circuito; hay que realizar un purgado.
+                        </button>
+                        <button onclick="checkChoice('q3_4', false, 'ud3', 'Los líquidos son incompresibles; si el circuito estuviera purgado y sin fugas, el pedal tendría tacto firme.')" class="w-full text-left text-xs sm:text-sm p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">
+                            C) El líquido de frenos se ha vuelto compresible por el frío ambiental.
+                        </button>
+                        <div id="fb-q3_4" class="hidden text-xs p-3 rounded-xl mt-2"></div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DE INFORME FINAL DE EVALUACIÓN -->
+    <div id="summary-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div>
+                    <span class="text-xs font-bold uppercase text-amber-400">Hoja de Evaluación ACT</span>
+                    <h3 class="text-xl font-bold text-white">Informe de Resultados de Taller</h3>
+                </div>
+                <button onclick="closeSummaryModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800">✕</button>
+            </div>
+
+            <div class="bg-slate-950 rounded-xl p-4 border border-slate-800 space-y-3">
+                <div class="flex justify-between text-sm">
+                    <span class="text-slate-400">Alumno/a:</span>
+                    <span id="modal-student" class="font-bold text-white">Sin identificar</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-slate-400">UD1 · Facturación e IVA:</span>
+                    <span id="modal-ud1" class="font-mono-tech font-bold text-amber-400">0 / 4</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-slate-400">UD2 · Metrología y Unidades:</span>
+                    <span id="modal-ud2" class="font-mono-tech font-bold text-sky-400">0 / 4</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-slate-400">UD3 · Fluidos e Hidráulica:</span>
+                    <span id="modal-ud3" class="font-mono-tech font-bold text-emerald-400">0 / 4</span>
+                </div>
+                <div class="border-t border-slate-800 pt-3 flex justify-between items-center">
+                    <span class="font-bold text-slate-200">Calificación Global (sobre 10):</span>
+                    <span id="modal-grade" class="font-mono-tech text-2xl font-extrabold text-emerald-400">0,0 / 10</span>
+                </div>
+            </div>
+
+            <p id="modal-feedback" class="text-xs text-slate-300 leading-relaxed bg-slate-800/60 p-3 rounded-xl"></p>
+
+            <div class="flex flex-wrap gap-2 justify-end">
+                <button onclick="copyReport()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition">
+                    📋 Copiar Resultados
+                </button>
+                <button onclick="closeSummaryModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-5 py-2.5 rounded-xl transition">
+                    Seguir Practicando
+                </button>
+            </div>
+            <div id="copy-toast" class="hidden text-center text-xs text-emerald-400 font-semibold">
+                ¡Resultados copiados al portapapeles!
+            </div>
+        </div>
+    </div>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="border-t border-slate-900 py-4 text-center text-xs text-slate-500">
+        Ámbito Científico-Tecnológico (2º CFGB Mantenimiento de Vehículos) · Material Interactivo de Aula
+    </footer>
+
+    <!-- LÓGICA DE INTERACTIVIDAD Y EVALUACIÓN -->
+    <script>
+        // Estado de aciertos por cada reto (12 retos en total, 4 por unidad)
+        const state = {
+            ud1: { q1_1: false, q1_2: false, q1_3: false, q1_4: false },
+            ud2: { q2_1: false, q2_2: false, q2_3: false, q2_4: false },
+            ud3: { q3_1: false, q3_2: false, q3_3: false, q3_4: false }
+        };
+
+        /**
+         * Cambia entre las pestañas de las 3 Unidades Didácticas
+         */
+        function switchTab(udId) {
+            // Ocultar todas las secciones
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            // Mostrar la seleccionada
+            document.getElementById('tab-' + udId).classList.add('active');
+
+            // Resetear estilos de botones de navegación
+            const colors = {
+                ud1: ['bg-amber-500/15', 'border-amber-500', 'text-amber-300'],
+                ud2: ['bg-sky-500/15', 'border-sky-500', 'text-sky-300'],
+                ud3: ['bg-emerald-500/15', 'border-emerald-500', 'text-emerald-300']
+            };
+
+            ['ud1', 'ud2', 'ud3'].forEach(id => {
+                const btn = document.getElementById('btn-' + id);
+                btn.className = 'nav-btn flex-1 min-w-[200px] flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold transition border ';
+                if (id === udId) {
+                    btn.className += colors[id].join(' ');
+                } else {
+                    btn.className += 'bg-slate-800/50 border-slate-700/70 text-slate-400 hover:text-slate-200';
+                }
+            });
+        }
+
+        /**
+         * Evalúa una pregunta de respuesta numérica con margen de tolerancia
+         */
+        function checkNumeric(qId, expected, tolerance, ud, explanation) {
+            const inputEl = document.getElementById('input-' + qId);
+            const rawVal = inputEl.value.replace(',', '.');
+            const userVal = parseFloat(rawVal);
+
+            if (isNaN(userVal)) {
+                showFeedback(qId, false, '⚠️ Introduce un valor numérico válido antes de comprobar.');
+                return;
+            }
+
+            const isCorrect = Math.abs(userVal - expected) <= tolerance;
+            state[ud][qId] = isCorrect;
+
+            if (isCorrect) {
+                showFeedback(qId, true, '✅ ¡Correcto! ' + explanation);
+            } else {
+                showFeedback(qId, false, `❌ Revisa el cálculo (tu respuesta: ${userVal}). Pista: ${explanation}`);
+            }
+
+            updateScores();
+        }
+
+        /**
+         * Evalúa una pregunta de opción múltiple
+         */
+        function checkChoice(qId, isCorrect, ud, explanation) {
+            state[ud][qId] = isCorrect;
+            if (isCorrect) {
+                showFeedback(qId, true, '✅ ¡Diagnóstico acertado! ' + explanation);
+            } else {
+                showFeedback(qId, false, '❌ Diagnóstico incorrecto. ' + explanation);
+            }
+            updateScores();
+        }
+
+        /**
+         * Muestra la caja de retroalimentación visual en cada tarjeta
+         */
+        function showFeedback(qId, isCorrect, message) {
+            const fbEl = document.getElementById('fb-' + qId);
+            const statusEl = document.getElementById('status-' + qId);
+            const cardEl = document.getElementById('card-' + qId);
+
+            fbEl.classList.remove('hidden', 'bg-emerald-950/80', 'text-emerald-300', 'border-emerald-700', 'bg-rose-950/80', 'text-rose-300', 'border-rose-700');
+            fbEl.classList.add('border');
+
+            if (isCorrect) {
+                fbEl.classList.add('bg-emerald-950/80', 'text-emerald-300', 'border-emerald-700');
+                statusEl.textContent = 'Superado ✓';
+                statusEl.className = 'text-xs font-bold text-emerald-400';
+                cardEl.classList.add('border-emerald-500/40');
+            } else {
+                fbEl.classList.add('bg-rose-950/80', 'text-rose-300', 'border-rose-700');
+                statusEl.textContent = 'Revisar ✗';
+                statusEl.className = 'text-xs font-bold text-rose-400';
+                cardEl.classList.remove('border-emerald-500/40');
+            }
+
+            fbEl.textContent = message;
+        }
+
+        /**
+         * Actualiza los contadores de cada UD y la puntuación global
+         */
+        function updateScores() {
+            let total = 0;
+            ['ud1', 'ud2', 'ud3'].forEach(ud => {
+                const count = Object.values(state[ud]).filter(Boolean).length;
+                total += count;
+                document.getElementById('badge-' + ud).textContent = `${count}/4`;
+            });
+            document.getElementById('global-score').textContent = `${total} / 12`;
+        }
+
+        /**
+         * Actualiza en tiempo real el simulador visual del Principio de Pascal (UD3)
+         */
+        function updatePascalSim() {
+            const f1 = parseFloat(document.getElementById('sim-f1-slider').value);
+            const s1 = 8;   // cm²
+            const s2 = 400; // cm²
+
+            const pNcm2 = f1 / s1;
+            const pBar = pNcm2 * 0.1;
+            const f2 = pNcm2 * s2;
+            const kgf = f2 / 10;
+
+            document.getElementById('sim-f1-val').textContent = `${f1} N`;
+            document.getElementById('sim-p-val').textContent = `${pNcm2.toFixed(2).replace('.', ',')} N/cm²`;
+            document.getElementById('sim-bar-val').textContent = `${pBar.toFixed(2).replace('.', ',')} bar`;
+            document.getElementById('sim-f2-val').textContent = `${f2.toLocaleString('es-ES')} N`;
+            document.getElementById('sim-kg-val').textContent = `≈ ${kgf.toLocaleString('es-ES')} kgf`;
+
+            const statusEl = document.getElementById('sim-lift-status');
+            if (kgf >= 1200) {
+                statusEl.textContent = '✅ SÍ LEVANTA';
+                statusEl.className = 'text-xs font-extrabold text-emerald-400 mt-1';
+            } else {
+                statusEl.textContent = '❌ INSUFICIENTE';
+                statusEl.className = 'text-xs font-extrabold text-rose-400 mt-1';
+            }
+        }
+
+        /**
+         * Abre el modal con el resumen de calificaciones para el profesor
+         */
+        function openSummaryModal() {
+            const name = document.getElementById('student-name').value.trim() || 'Alumno/a sin identificar';
+            const c1 = Object.values(state.ud1).filter(Boolean).length;
+            const c2 = Object.values(state.ud2).filter(Boolean).length;
+            const c3 = Object.values(state.ud3).filter(Boolean).length;
+            const total = c1 + c2 + c3;
+            const grade = ((total / 12) * 10).toFixed(1).replace('.', ',');
+
+            document.getElementById('modal-student').textContent = name;
+            document.getElementById('modal-ud1').textContent = `${c1} / 4`;
+            document.getElementById('modal-ud2').textContent = `${c2} / 4`;
+            document.getElementById('modal-ud3').textContent = `${c3} / 4`;
+            document.getElementById('modal-grade').textContent = `${grade} / 10`;
+
+            const fbText = document.getElementById('modal-feedback');
+            if (total === 12) {
+                fbText.textContent = '🏆 ¡Excelente trabajo de taller! Dominas la facturación con IVA, la conversión de unidades de medida y el cálculo hidráulico.';
+            } else if (total >= 6) {
+                fbText.textContent = '👍 Buen trabajo. Has superado la prueba básica, pero revisa los retos marcados en rojo para afianzar todos los cálculos.';
+            } else {
+                fbText.textContent = '🔧 Necesitas repasar las fórmulas de la cabecera de cada unidad y volver a intentar los retos pendientes.';
+            }
+
+            const modal = document.getElementById('summary-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSummaryModal() {
+            const modal = document.getElementById('summary-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('copy-toast').classList.add('hidden');
+        }
+
+        /**
+         * Copia el resumen de resultados al portapapeles para entregar al docente
+         */
+        function copyReport() {
+            const name = document.getElementById('student-name').value.trim() || 'Sin nombre';
+            const c1 = Object.values(state.ud1).filter(Boolean).length;
+            const c2 = Object.values(state.ud2).filter(Boolean).length;
+            const c3 = Object.values(state.ud3).filter(Boolean).length;
+            const total = c1 + c2 + c3;
+            const grade = ((total / 12) * 10).toFixed(1);
+
+            const text = `INFORME ACT - TALLER MECÁNICO (2º CFGB)\nAlumno/a: ${name}\n- UD1 (Facturación e IVA): ${c1}/4\n- UD2 (Metrología y Unidades): ${c2}/4\n- UD3 (Fluidos e Hidráulica): ${c3}/4\nNota Final: ${grade}/10 (${total}/12 aciertos)`;
+
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            document.getElementById('copy-toast').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

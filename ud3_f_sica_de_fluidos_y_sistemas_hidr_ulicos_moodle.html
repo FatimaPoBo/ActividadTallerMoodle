@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UD3: Física de Fluidos y Sistemas Hidráulicos - ACT Taller</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #090d16; color: #f8fafc; }
+        .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-950 text-slate-100 selection:bg-emerald-500 selection:text-slate-950">
+
+    <!-- CABECERA -->
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40 shadow-lg">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center font-extrabold text-base shadow-md shadow-emerald-500/20">
+                    UD3
+                </div>
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">2º CFGB · Ámbito Científico-Tecnológico</span>
+                    <h1 class="text-lg sm:text-xl font-bold text-white leading-tight">Física de Fluidos y Sistemas Hidráulicos</h1>
+                </div>
+            </div>
+
+            <!-- Panel Alumno y Puntuación -->
+            <div class="flex flex-wrap items-center gap-2.5 bg-slate-950/90 px-3 py-2 rounded-xl border border-slate-800">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-xs text-slate-400">Alumno/a:</span>
+                    <input type="text" id="student-name" placeholder="Nombre y apellidos..." 
+                        class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500 w-36 sm:w-44">
+                </div>
+                <div class="h-4 w-px bg-slate-800 hidden sm:block"></div>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-xs text-slate-400">Aciertos:</span>
+                    <span id="score-display" class="font-mono-tech font-bold text-emerald-400 text-sm">0 / 4</span>
+                </div>
+                <button onclick="generateAllProblems()" title="Generar nuevos números aleatorios" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition border border-slate-700">
+                    🔄 Nuevos datos
+                </button>
+                <button onclick="openSummaryModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition shadow">
+                    Entregar / Nota
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+        <!-- Banco de pruebas visual + Fórmulas UD3 -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-md space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                    <span class="text-emerald-400">🔧</span> Formulario y Simulador de Principio de Pascal
+                </h2>
+                <span class="text-xs font-mono-tech text-slate-400 bg-slate-950 px-2.5 py-1 rounded-md border border-slate-800">
+                    ID Sesión Única: <strong id="session-id" class="text-emerald-400">----</strong>
+                </span>
+            </div>
+
+            <!-- Fórmulas clave -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <p class="font-bold text-emerald-400 mb-1">Presión Hidráulica</p>
+                    <p class="font-mono-tech text-white">P = F / S</p>
+                    <p class="text-slate-400 mt-1">1 Pa = 1 N/m² | 1 kPa = 1.000 Pa</p>
+                </div>
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <p class="font-bold text-emerald-400 mb-1">Multiplicación de Fuerza</p>
+                    <p class="font-mono-tech text-white">F₁ / S₁ = F₂ / S₂  →  F₂ = P × S₂</p>
+                    <p class="text-slate-400 mt-1">Los líquidos son incompresibles</p>
+                </div>
+                <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <p class="font-bold text-emerald-400 mb-1">Densidad de Fluidos</p>
+                    <p class="font-mono-tech text-white">ρ = m / V  →  m = ρ × V</p>
+                    <p class="text-slate-400 mt-1">Masa (kg) = Densidad (kg/L) × Litros</p>
+                </div>
+            </div>
+
+            <!-- Simulador interactivo del elevador hidráulico -->
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col lg:flex-row items-center justify-between gap-4">
+                <div class="space-y-1.5 max-w-md w-full">
+                    <span class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Simulador en vivo · Elevador de Taller</span>
+                    <p class="text-xs text-slate-300">
+                        Mueve el deslizador para variar la fuerza <span class="font-mono-tech text-white">F₁</span> sobre el émbolo pequeño (<span class="font-mono-tech text-white">S₁ = 8 cm²</span>) y observa cuánto levanta el pistón grande (<span class="font-mono-tech text-white">S₂ = 400 cm²</span>):
+                    </p>
+                    <div class="pt-1">
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span>Fuerza bomba (F₁):</span>
+                            <span id="sim-f1-val" class="font-mono-tech text-emerald-400">250 N</span>
+                        </div>
+                        <input type="range" id="sim-f1-slider" min="60" max="400" step="10" value="250" oninput="updatePascalSim()" class="w-full accent-emerald-500 cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5 w-full lg:w-auto text-center">
+                    <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl">
+                        <span class="block text-[10px] text-slate-400">Presión (P)</span>
+                        <span id="sim-p-val" class="font-mono-tech text-xs sm:text-sm font-bold text-sky-400">31,25 N/cm²</span>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl">
+                        <span class="block text-[10px] text-slate-400">Fuerza Salida (F₂)</span>
+                        <span id="sim-f2-val" class="font-mono-tech text-xs sm:text-sm font-bold text-emerald-400">12.500 N</span>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl flex flex-col justify-center">
+                        <span class="block text-[10px] text-slate-400">¿Levanta 1.200 kg?</span>
+                        <span id="sim-lift-status" class="text-xs font-extrabold text-emerald-400 mt-0.5">✅ SÍ</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GRID DE 4 RETOS ALEATORIOS -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+            <!-- RETO 1: Presión P = F / S en kPa -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q1">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-emerald-400">EJERCICIO 1 · PRENSA DE TALLER (P = F/S)</span>
+                        <span id="status-q1" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                    </div>
+                    <p id="text-q1" class="text-sm text-slate-200 mb-4 leading-relaxed"></p>
+                </div>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2">
+                        <input type="number" step="0.1" id="input-q1" placeholder="Presión en kPa" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-tech focus:outline-none focus:border-emerald-500">
+                        <span class="text-sm font-bold text-slate-400 px-1">kPa</span>
+                        <button onclick="verify('q1')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                            Comprobar
+                        </button>
+                    </div>
+                    <div id="fb-q1" class="hidden text-xs p-3 rounded-xl leading-relaxed"></div>
+                </div>
+            </div>
+
+            <!-- RETO 2: Principio de Pascal en pinza de freno -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q2">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-emerald-400">EJERCICIO 2 · PINZA DE FRENO HIDRÁULICA</span>
+                        <span id="status-q2" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                    </div>
+                    <p id="text-q2" class="text-sm text-slate-200 mb-4 leading-relaxed"></p>
+                </div>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2">
+                        <input type="number" step="1" id="input-q2" placeholder="Fuerza F₂ en N" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-tech focus:outline-none focus:border-emerald-500">
+                        <span class="text-sm font-bold text-slate-400 px-1">N</span>
+                        <button onclick="verify('q2')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                            Comprobar
+                        </button>
+                    </div>
+                    <div id="fb-q2" class="hidden text-xs p-3 rounded-xl leading-relaxed"></div>
+                </div>
+            </div>
+
+            <!-- RETO 3: Densidad de fluidos -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q3">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-emerald-400">EJERCICIO 3 · DENSIDAD DE FLUIDOS</span>
+                        <span id="status-q3" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                    </div>
+                    <p id="text-q3" class="text-sm text-slate-200 mb-4 leading-relaxed"></p>
+                </div>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2">
+                        <input type="number" step="0.01" id="input-q3" placeholder="Masa en kg" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-tech focus:outline-none focus:border-emerald-500">
+                        <span class="text-sm font-bold text-slate-400 px-1">kg</span>
+                        <button onclick="verify('q3')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                            Comprobar
+                        </button>
+                    </div>
+                    <div id="fb-q3" class="hidden text-xs p-3 rounded-xl leading-relaxed"></div>
+                </div>
+            </div>
+
+            <!-- RETO 4: Diagnóstico de avería hidráulica -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q4">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">EJERCICIO 4 · DIAGNÓSTICO DE TALLER</span>
+                        <span id="status-q4" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                    </div>
+                    <p id="text-q4" class="text-sm text-slate-200 mb-3 leading-relaxed"></p>
+                </div>
+                <div class="space-y-2">
+                    <div id="options-q4" class="space-y-2"></div>
+                    <div id="fb-q4" class="hidden text-xs p-3 rounded-xl leading-relaxed mt-2"></div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- MODAL DE INFORME PARA MOODLE -->
+    <div id="summary-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div>
+                    <span class="text-xs font-bold uppercase text-emerald-400">Actividad UD3 · Moodle</span>
+                    <h3 class="text-lg font-bold text-white">Boletín de Calificación Individual</h3>
+                </div>
+                <button onclick="closeSummaryModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800">✕</button>
+            </div>
+
+            <div class="bg-slate-950 rounded-xl p-4 border border-slate-800 space-y-2.5 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Alumno/a:</span>
+                    <span id="modal-student" class="font-bold text-white">Sin identificar</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Código de ejercicio único:</span>
+                    <span id="modal-code" class="font-mono-tech font-bold text-emerald-400">----</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Retos superados:</span>
+                    <span id="modal-hits" class="font-mono-tech font-bold text-white">0 / 4</span>
+                </div>
+                <div class="border-t border-slate-800 pt-2.5 flex justify-between items-center">
+                    <span class="font-bold text-slate-200">Nota UD3 (sobre 10):</span>
+                    <span id="modal-grade" class="font-mono-tech text-2xl font-extrabold text-emerald-400">0,0 / 10</span>
+                </div>
+            </div>
+
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Pulsa <strong>"Copiar informe"</strong> y pégalo en el cuadro de texto de entrega de la tarea en el Aula Virtual (Moodle).
+            </p>
+
+            <div class="flex gap-2 justify-end pt-1">
+                <button onclick="copyReport()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+                    📋 Copiar informe para Moodle
+                </button>
+                <button onclick="closeSummaryModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-xl transition">
+                    Cerrar
+                </button>
+            </div>
+            <div id="copy-toast" class="hidden text-center text-xs text-emerald-400 font-semibold">
+                ✅ ¡Informe copiado! Ya puedes pegarlo en Moodle.
+            </div>
+        </div>
+    </div>
+
+    <footer class="border-t border-slate-900 py-4 text-center text-xs text-slate-500">
+        UD3: Física de Fluidos y Sistemas Hidráulicos · 2º CFGB Mantenimiento de Vehículos (ACT)
+    </footer>
+
+    <script>
+        let problems = {};
+        let solved = { q1: false, q2: false, q3: false, q4: false };
+        let sessionCode = "";
+
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+        function generateAllProblems() {
+            solved = { q1: false, q2: false, q3: false, q4: false };
+            sessionCode = "UD3-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+            document.getElementById('session-id').textContent = sessionCode;
+
+            ['q1', 'q2', 'q3', 'q4'].forEach(id => {
+                const inp = document.getElementById('input-' + id);
+                if (inp) inp.value = '';
+                const fb = document.getElementById('fb-' + id);
+                fb.classList.add('hidden');
+                fb.textContent = '';
+                const st = document.getElementById('status-' + id);
+                st.textContent = 'Pendiente';
+                st.className = 'text-xs font-semibold text-slate-500';
+                document.getElementById('card-' + id).classList.remove('border-emerald-500/40');
+            });
+
+            // --- PROBLEMA 1: Presión P = F / S en kPa ---
+            const s1 = pick([0.002, 0.004, 0.005, 0.008]);
+            const f1 = pick([300, 400, 500, 600, 800]);
+            const pa = f1 / s1;
+            const kpa = +(pa / 1000).toFixed(1);
+            problems.q1 = {
+                expected: kpa,
+                tol: 0.5,
+                explanation: `P = F / S = ${f1} N / ${s1.toString().replace('.', ',')} m² = ${pa.toLocaleString('es-ES')} Pa. Dividimos entre 1.000 para pasar a kPa: ${kpa.toString().replace('.', ',')} kPa.`
+            };
+            document.getElementById('text-q1').innerHTML = `Una prensa hidráulica ejerce una fuerza de <strong>${f1} N</strong> sobre un casquillo cuya superficie de apoyo es de <strong>${s1.toString().replace('.', ',')} m²</strong>. Calcula la presión ejercida en <strong>kiloPascales (kPa)</strong>.`;
+
+            // --- PROBLEMA 2: Pinza de freno F2 = P * S2 ---
+            const pres2 = pick([120, 140, 150, 160, 180]);
+            const sup2 = pick([18, 20, 22, 24, 25]);
+            const f2 = pres2 * sup2;
+            problems.q2 = {
+                expected: f2,
+                tol: 5,
+                explanation: `Aplicando Pascal: F₂ = P × S₂ = ${pres2} N/cm² × ${sup2} cm² = ${f2.toLocaleString('es-ES')} N.`
+            };
+            document.getElementById('text-q2').innerHTML = `Al pisar el pedal de freno se genera una presión de <strong>${pres2} N/cm²</strong> en el circuito hidráulico. Si el émbolo de la pinza tiene una superficie de <strong>${sup2} cm²</strong>, ¿qué <strong>fuerza (F₂)</strong> empuja la pastilla contra el disco?`;
+
+            // --- PROBLEMA 3: Densidad m = rho * V ---
+            const fluidos = [
+                { nombre: 'aceite sintético 5W30', rho: 0.88, litros: pick([4, 4.5, 5, 6]) },
+                { nombre: 'gasóleo de automoción', rho: 0.84, litros: pick([20, 30, 40, 50]) },
+                { nombre: 'líquido refrigerante al 50%', rho: 1.07, litros: pick([5, 6, 8, 10]) }
+            ];
+            const fl = pick(fluidos);
+            const masa3 = +(fl.rho * fl.litros).toFixed(2);
+            problems.q3 = {
+                expected: masa3,
+                tol: 0.05,
+                explanation: `Masa = Densidad × Volumen = ${fl.rho.toString().replace('.', ',')} kg/L × ${fl.litros.toString().replace('.', ',')} L = ${masa3.toString().replace('.', ',')} kg.`
+            };
+            document.getElementById('text-q3').innerHTML = `La densidad (ρ) del <strong>${fl.nombre}</strong> es de <strong>${fl.rho.toString().replace('.', ',')} kg/L</strong>. Si llenamos un recipiente con <strong>${fl.litros.toString().replace('.', ',')} litros</strong>, ¿cuántos <strong>kilogramos (kg)</strong> de masa contiene?`;
+
+            // --- PROBLEMA 4: Banco de preguntas de diagnóstico hidráulico ---
+            const casos4 = [
+                {
+                    q: 'Un cliente acude al taller porque al pisar el freno <strong>el pedal se hunde y se siente esponjoso</strong>. ¿Cuál es la explicación física y la solución de taller?',
+                    opts: [
+                        { text: 'A) Hay burbujas de aire (gas compresible) en el circuito; hay que purgar los frenos.', ok: true, fb: '¡Correcto! El aire es compresible: al pisar el pedal, la burbuja se comprime en vez de transmitir presión. Hay que purgar el circuito.' },
+                        { text: 'B) El líquido de frenos DOT 4 se ha vuelto compresible por el uso.', ok: false, fb: 'Los líquidos son prácticamente incompresibles; el tacto esponjoso se debe a aire atrapado en las tuberías.' },
+                        { text: 'C) Falta densidad; hay que rellenar el vaso con aceite motor 10W40.', ok: false, fb: '¡Nunca mezcles aceite de motor en el circuito de frenos! Destruirías los retenes de goma.' }
+                    ]
+                },
+                {
+                    q: 'En un elevador hidráulico de dos columnas, ¿por qué el pistón elevador (S₂) tiene un diámetro <strong>mucho mayor</strong> que el pistón de la bomba (S₁)?',
+                    opts: [
+                        { text: 'A) Para que el aceite circule más rápido y caliente menos.', ok: false, fb: 'Al contrario, un pistón grande sube más despacio; su función es multiplicar la fuerza.' },
+                        { text: 'B) Porque según Pascal (F₂ = P · S₂), a mayor superficie S₂ se multiplica la fuerza para levantar el coche.', ok: true, fb: '¡Exacto! Como la presión P es igual en todo el líquido, multiplicar P por una superficie grande S₂ genera una fuerza F₂ capaz de levantar vehículos pesados.' },
+                        { text: 'C) Para que el aire pueda comprimirse mejor dentro del cilindro.', ok: false, fb: 'En un circuito hidráulico nunca debe haber aire, ya que perdería eficacia.' }
+                    ]
+                }
+            ];
+
+            const caso = pick(casos4);
+            document.getElementById('text-q4').innerHTML = caso.q;
+            const optsContainer = document.getElementById('options-q4');
+            optsContainer.innerHTML = '';
+
+            caso.opts.forEach(op => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left text-xs sm:text-sm p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 transition';
+                btn.textContent = op.text;
+                btn.onclick = () => verifyChoice('q4', op.ok, op.fb);
+                optsContainer.appendChild(btn);
+            });
+
+            updateScore();
+        }
+
+        function updatePascalSim() {
+            const f1 = parseFloat(document.getElementById('sim-f1-slider').value);
+            const s1 = 8;
+            const s2 = 400;
+            const pNcm2 = f1 / s1;
+            const f2 = pNcm2 * s2;
+            const kgf = f2 / 10;
+
+            document.getElementById('sim-f1-val').textContent = `${f1} N`;
+            document.getElementById('sim-p-val').textContent = `${pNcm2.toFixed(2).replace('.', ',')} N/cm²`;
+            document.getElementById('sim-f2-val').textContent = `${f2.toLocaleString('es-ES')} N`;
+
+            const statusEl = document.getElementById('sim-lift-status');
+            if (kgf >= 1200) {
+                statusEl.textContent = '✅ SÍ LEVANTA';
+                statusEl.className = 'text-xs font-extrabold text-emerald-400 mt-0.5';
+            } else {
+                statusEl.textContent = '❌ FALTA FUERZA';
+                statusEl.className = 'text-xs font-extrabold text-rose-400 mt-0.5';
+            }
+        }
+
+        function verify(qId) {
+            const inputEl = document.getElementById('input-' + qId);
+            const userVal = parseFloat(inputEl.value.replace(',', '.'));
+            const fbEl = document.getElementById('fb-' + qId);
+            const statusEl = document.getElementById('status-' + qId);
+            const cardEl = document.getElementById('card-' + qId);
+
+            if (isNaN(userVal)) {
+                fbEl.className = 'text-xs p-3 rounded-xl border bg-rose-950/80 text-rose-300 border-rose-700';
+                fbEl.textContent = '⚠️ Introduce un número válido antes de comprobar.';
+                return;
+            }
+
+            const prob = problems[qId];
+            const isCorrect = Math.abs(userVal - prob.expected) <= prob.tol;
+            solved[qId] = isCorrect;
+
+            if (isCorrect) {
+                fbEl.className = 'text-xs p-3 rounded-xl border bg-emerald-950/80 text-emerald-300 border-emerald-700';
+                fbEl.textContent = '✅ ¡Correcto! ' + prob.explanation;
+                statusEl.textContent = 'Superado ✓';
+                statusEl.className = 'text-xs font-bold text-emerald-400';
+                cardEl.classList.add('border-emerald-500/40');
+            } else {
+                fbEl.className = 'text-xs p-3 rounded-xl border bg-rose-950/80 text-rose-300 border-rose-700';
+                fbEl.textContent = `❌ Incorrecto (pusiste ${userVal}). Revisa la fórmula: ${prob.explanation}`;
+                statusEl.textContent = 'Revisar ✗';
+                statusEl.className = 'text-xs font-bold text-rose-400';
+                cardEl.classList.remove('border-emerald-500/40');
+            }
+            updateScore();
+        }
+
+        function verifyChoice(qId, isCorrect, explanation) {
+            const fbEl = document.getElementById('fb-' + qId);
+            const statusEl = document.getElementById('status-' + qId);
+            const cardEl = document.getElementById('card-' + qId);
+            solved[qId] = isCorrect;
+
+            if (isCorrect) {
+                fbEl.className = 'text-xs p-3 rounded-xl border bg-emerald-950/80 text-emerald-300 border-emerald-700 mt-2';
+                fbEl.textContent = '✅ ' + explanation;
+                statusEl.textContent = 'Superado ✓';
+                statusEl.className = 'text-xs font-bold text-emerald-400';
+                cardEl.classList.add('border-emerald-500/40');
+            } else {
+                fbEl.className = 'text-xs p-3 rounded-xl border bg-rose-950/80 text-rose-300 border-rose-700 mt-2';
+                fbEl.textContent = '❌ ' + explanation;
+                statusEl.textContent = 'Revisar ✗';
+                statusEl.className = 'text-xs font-bold text-rose-400';
+                cardEl.classList.remove('border-emerald-500/40');
+            }
+            updateScore();
+        }
+
+        function updateScore() {
+            const hits = Object.values(solved).filter(Boolean).length;
+            document.getElementById('score-display').textContent = `${hits} / 4`;
+        }
+
+        function openSummaryModal() {
+            const name = document.getElementById('student-name').value.trim() || 'Alumno/a sin identificar';
+            const hits = Object.values(solved).filter(Boolean).length;
+            const grade = ((hits / 4) * 10).toFixed(1).replace('.', ',');
+
+            document.getElementById('modal-student').textContent = name;
+            document.getElementById('modal-code').textContent = sessionCode;
+            document.getElementById('modal-hits').textContent = `${hits} / 4`;
+            document.getElementById('modal-grade').textContent = `${grade} / 10`;
+
+            const modal = document.getElementById('summary-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSummaryModal() {
+            const modal = document.getElementById('summary-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('copy-toast').classList.add('hidden');
+        }
+
+        function copyReport() {
+            const name = document.getElementById('student-name').value.trim() || 'Sin nombre';
+            const hits = Object.values(solved).filter(Boolean).length;
+            const grade = ((hits / 4) * 10).toFixed(1).replace('.', ',');
+            const text = `ENTREGA ACT - UD3 (FLUIDOS E HIDRÁULICA)\nAlumno/a: ${name}\nCódigo Sesión: ${sessionCode}\nAciertos: ${hits}/4\nCalificación: ${grade}/10`;
+
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+
+            document.getElementById('copy-toast').classList.remove('hidden');
+        }
+
+        window.onload = () => {
+            generateAllProblems();
+            updatePascalSim();
+        };
+    </script>
+</body>
+</html>

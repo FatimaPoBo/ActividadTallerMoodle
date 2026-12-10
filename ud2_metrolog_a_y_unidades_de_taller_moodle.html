@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UD2: Metrología y Unidades de Taller - ACT Taller</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #090d16; color: #f8fafc; }
+        .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-950 text-slate-100 selection:bg-sky-500 selection:text-slate-950">
+
+    <!-- CABECERA -->
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40 shadow-lg">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-sky-500 text-slate-950 flex items-center justify-center font-extrabold text-base shadow-md shadow-sky-500/20">
+                    UD2
+                </div>
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">2º CFGB · Ámbito Científico-Tecnológico</span>
+                    <h1 class="text-lg sm:text-xl font-bold text-white leading-tight">Metrología y Conversión de Unidades de Taller</h1>
+                </div>
+            </div>
+
+            <!-- Panel Alumno y Puntuación -->
+            <div class="flex flex-wrap items-center gap-2.5 bg-slate-950/90 px-3 py-2 rounded-xl border border-slate-800">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-xs text-slate-400">Alumno/a:</span>
+                    <input type="text" id="student-name" placeholder="Nombre y apellidos..." 
+                        class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-500 w-36 sm:w-44">
+                </div>
+                <div class="h-4 w-px bg-slate-800 hidden sm:block"></div>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-xs text-slate-400">Aciertos:</span>
+                    <span id="score-display" class="font-mono-tech font-bold text-sky-400 text-sm">0 / 4</span>
+                </div>
+                <button onclick="generateAllProblems()" title="Generar nuevos números aleatorios" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition border border-slate-700">
+                    🔄 Nuevos datos
+                </button>
+                <button onclick="openSummaryModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition shadow">
+                    Entregar / Nota
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+        <!-- Tabla de Equivalencias UD2 -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3 mb-4">
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                    <span class="text-sky-400">📏</span> Tabla de Conversión de Unidades de Taller
+                </h2>
+                <span class="text-xs font-mono-tech text-slate-400 bg-slate-950 px-2.5 py-1 rounded-md border border-slate-800">
+                    ID Sesión Única: <strong id="session-id" class="text-sky-400">----</strong>
+                </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                    <p class="font-bold text-sky-400 mb-1">Presión Neumáticos</p>
+                    <p class="font-mono-tech text-white">1 bar ≈ 14,5 PSI</p>
+                    <p class="text-slate-400 mt-1">De PSI a bar → Divide entre 14,5</p>
+                </div>
+                <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                    <p class="font-bold text-sky-400 mb-1">Par de Apriete (Dinamométrica)</p>
+                    <p class="font-mono-tech text-white">1 lb·ft = 1,356 N·m</p>
+                    <p class="text-slate-400 mt-1">De lb·ft a N·m → Multiplica por 1,356</p>
+                </div>
+                <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                    <p class="font-bold text-sky-400 mb-1">Longitud y Micrómetro</p>
+                    <p class="font-mono-tech text-white">1 pulgada (") = 25,4 mm</p>
+                    <p class="text-slate-400 mt-1">1 metro (m) = 1.000 milímetros (mm)</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- GRID DE 4 RETOS ALEATORIOS -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+            <!-- RETO 1: Presión PSI a bar -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q1">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-sky-400">EJERCICIO 1 · MANÓMETRO NEUMÁTICOS</span>
+                        <span id="status-q1" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                    </div>
+                    <p id="text-q1" class="text-sm text-slate-200 mb-4 leading-relaxed"></p>
+                </div>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2">
+                        <input type="number" step="0.01" id="input-q1" placeholder="Ej: 2.4" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-tech focus:outline-none focus:border-sky-500">
+                        <span class="text-sm font-bold text-slate-400 px-1">bar</span>
+                        <button onclick="verify('q1')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                            Comprobar
+                        </button>
+                    </div>
+                    <div id="fb-q1" class="hidden text-xs p-3 rounded-xl leading-relaxed"></div>
+                </div>
+            </div>
+
+            <!-- RETO 2: Par de apriete lb-ft a N-m -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q2">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-sky-400">EJERCICIO 2 · LLAVE DINAMOMÉTRICA</span>
+                        <span id="status-q2" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                    </div>
+                    <p id="text-q2" class="text-sm text-slate-200 mb-4 leading-relaxed"></p>
+                </div>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2">
+                        <input type="number" step="0.1" id="input-q2" placeholder="Par en N·m" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-tech focus:outline-none focus:border-sky-500">
+                        <span class="text-sm font-bold text-slate-400 px-1">N·m</span>
+                        <button onclick="verify('q2')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                            Comprobar
+                        </button>
+                    </div>
+                    <div id="fb-q2" class="hidden text-xs p-3 rounded-xl leading-relaxed"></div>
+                </div>
+            </div>
+
+            <!-- RETO 3: Llantas pulgadas a mm -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q3">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-sky-400">EJERCICIO 3 · PULGADAS A MILÍMETROS</span>
+                        <span id="status-q3" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                    </div>
+                    <p id="text-q3" class="text-sm text-slate-200 mb-4 leading-relaxed"></p>
+                </div>
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2">
+                        <input type="number" step="0.1" id="input-q3" placeholder="Diámetro en mm" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono-tech focus:outline-none focus:border-sky-500">
+                        <span class="text-sm font-bold text-slate-400 px-1">mm</span>
+                        <button onclick="verify('q3')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+                            Comprobar
+                        </button>
+                    </div>
+                    <div id="fb-q3" class="hidden text-xs p-3 rounded-xl leading-relaxed"></div>
+                </div>
+            </div>
+
+            <!-- RETO 4: Micrómetro y tolerancia de desgaste -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between" id="card-q4">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30">EJERCICIO 4 · MICRÓMETRO Y TOLERANCIA</span>
+                        <span id="status-q4" class="text-xs font-semibold text-slate-500">Pendiente</span>
+                    </div>
+                    <p id="text-q4" class="text-sm text-slate-200 mb-3 leading-relaxed"></p>
+                </div>
+                <div class="space-y-2">
+                    <div id="options-q4" class="space-y-2"></div>
+                    <div id="fb-q4" class="hidden text-xs p-3 rounded-xl leading-relaxed mt-2"></div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- MODAL DE INFORME PARA MOODLE -->
+    <div id="summary-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div>
+                    <span class="text-xs font-bold uppercase text-sky-400">Actividad UD2 · Moodle</span>
+                    <h3 class="text-lg font-bold text-white">Boletín de Calificación Individual</h3>
+                </div>
+                <button onclick="closeSummaryModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800">✕</button>
+            </div>
+
+            <div class="bg-slate-950 rounded-xl p-4 border border-slate-800 space-y-2.5 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Alumno/a:</span>
+                    <span id="modal-student" class="font-bold text-white">Sin identificar</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Código de ejercicio único:</span>
+                    <span id="modal-code" class="font-mono-tech font-bold text-sky-400">----</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Retos superados:</span>
+                    <span id="modal-hits" class="font-mono-tech font-bold text-white">0 / 4</span>
+                </div>
+                <div class="border-t border-slate-800 pt-2.5 flex justify-between items-center">
+                    <span class="font-bold text-slate-200">Nota UD2 (sobre 10):</span>
+                    <span id="modal-grade" class="font-mono-tech text-2xl font-extrabold text-emerald-400">0,0 / 10</span>
+                </div>
+            </div>
+
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Pulsa <strong>"Copiar informe"</strong> y pégalo en el cuadro de texto de entrega de la tarea en el Aula Virtual (Moodle).
+            </p>
+
+            <div class="flex gap-2 justify-end pt-1">
+                <button onclick="copyReport()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+                    📋 Copiar informe para Moodle
+                </button>
+                <button onclick="closeSummaryModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-xl transition">
+                    Cerrar
+                </button>
+            </div>
+            <div id="copy-toast" class="hidden text-center text-xs text-emerald-400 font-semibold">
+                ✅ ¡Informe copiado! Ya puedes pegarlo en Moodle.
+            </div>
+        </div>
+    </div>
+
+    <footer class="border-t border-slate-900 py-4 text-center text-xs text-slate-500">
+        UD2: Metrología y Unidades de Taller · 2º CFGB Mantenimiento de Vehículos (ACT)
+    </footer>
+
+    <script>
+        let problems = {};
+        let solved = { q1: false, q2: false, q3: false, q4: false };
+        let sessionCode = "";
+
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+        function generateAllProblems() {
+            solved = { q1: false, q2: false, q3: false, q4: false };
+            sessionCode = "UD2-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+            document.getElementById('session-id').textContent = sessionCode;
+
+            ['q1', 'q2', 'q3', 'q4'].forEach(id => {
+                const inp = document.getElementById('input-' + id);
+                if (inp) inp.value = '';
+                const fb = document.getElementById('fb-' + id);
+                fb.classList.add('hidden');
+                fb.textContent = '';
+                const st = document.getElementById('status-' + id);
+                st.textContent = 'Pendiente';
+                st.className = 'text-xs font-semibold text-slate-500';
+                document.getElementById('card-' + id).classList.remove('border-emerald-500/40');
+            });
+
+            // --- PROBLEMA 1: PSI a bar ---
+            const psi = pick([29, 32, 33, 35, 36, 38, 40, 42]);
+            const ans1 = +(psi / 14.5).toFixed(2);
+            problems.q1 = {
+                expected: ans1,
+                tol: 0.06,
+                explanation: `Dividimos entre 14,5: ${psi} PSI ÷ 14,5 = ${ans1.toFixed(2).replace('.', ',')} bar (aprox. ${ans1.toFixed(1).replace('.', ',')} bar).`
+            };
+            document.getElementById('text-q1').innerHTML = `En la etiqueta de presión de un vehículo americano figura inflar los neumáticos a <strong>${psi} PSI</strong>. Si nuestro manómetro mide en <strong>bares</strong>, ¿qué presión debes marcar? (Redondea a 1 o 2 decimales).`;
+
+            // --- PROBLEMA 2: lb-ft a N-m ---
+            const lbft = pick([65, 75, 80, 85, 95, 110, 120, 140]);
+            const pieza2 = pick(['los tornillos de culata', 'la tuerca del buje', 'los tornillos de rueda', 'el volante motor']);
+            const ans2 = +(lbft * 1.356).toFixed(2);
+            problems.q2 = {
+                expected: ans2,
+                tol: 0.5,
+                explanation: `Multiplicamos por 1,356: ${lbft} lb·ft × 1,356 = ${ans2.toFixed(2).replace('.', ',')} N·m.`
+            };
+            document.getElementById('text-q2').innerHTML = `El manual de taller indica apretar ${pieza2} a <strong>${lbft} lb·ft</strong> (libras-pie). Nuestra llave dinamométrica marca en <strong>N·m</strong>. ¿A qué par debes ajustarla?`;
+
+            // --- PROBLEMA 3: Pulgadas a mm ---
+            const inches = pick([15, 16, 17, 18, 19, 20, 21]);
+            const ans3 = +(inches * 25.4).toFixed(1);
+            problems.q3 = {
+                expected: ans3,
+                tol: 0.5,
+                explanation: `Multiplicamos por 25,4: ${inches}" × 25,4 mm = ${ans3.toFixed(1).replace('.', ',')} mm.`
+            };
+            document.getElementById('text-q3').innerHTML = `Un cliente quiere montar unas llantas de <strong>${inches} pulgadas (${inches}")</strong>. Convierte ese diámetro exterior a <strong>milímetros (mm)</strong> para comprobar la ficha técnica.`;
+
+            // --- PROBLEMA 4: Micrómetro y tolerancia (desgastado o apto aleatoriamente) ---
+            const isWorn = Math.random() < 0.5;
+            const minTh = pick([22.0, 24.0, 26.0]);
+            const newTh = minTh + 3.0;
+            const measuredMm = isWorn ? +(minTh - pick([0.4, 0.6, 0.8])).toFixed(1) : +(minTh + pick([0.5, 0.8, 1.2])).toFixed(1);
+            const measuredM = (measuredMm / 1000).toFixed(4).replace('.', ',');
+
+            document.getElementById('text-q4').innerHTML = `Mides con el micrómetro el espesor de un disco de freno y obtienes <strong class="font-mono-tech text-sky-300">${measuredM} m</strong>. El fabricante indica: <em>Nuevo = ${newTh.toFixed(1).replace('.', ',')} mm | Mínimo (MIN TH) = ${minTh.toFixed(1).replace('.', ',')} mm</em>. ¿Cuál es el diagnóstico técnico?`;
+
+            const optsContainer = document.getElementById('options-q4');
+            optsContainer.innerHTML = '';
+
+            const choices = [
+                {
+                    text: `A) Mide ${measuredMm.toString().replace('.', ',')} mm; está por debajo del límite MIN TH y debe sustituirse.`,
+                    correct: isWorn,
+                    fb: isWorn
+                        ? `¡Exacto! ${measuredM} m × 1.000 = ${measuredMm.toString().replace('.', ',')} mm. Al ser inferior al mínimo (${minTh.toFixed(1).replace('.', ',')} mm), es obligatorio cambiar el disco.`
+                        : `Cuidado: ${measuredM} m = ${measuredMm.toString().replace('.', ',')} mm, que SÍ supera el mínimo de ${minTh.toFixed(1).replace('.', ',')} mm.`
+                },
+                {
+                    text: `B) Mide ${measuredMm.toString().replace('.', ',')} mm; está dentro de tolerancia y puede seguir circulando.`,
+                    correct: !isWorn,
+                    fb: !isWorn
+                        ? `¡Correcto! ${measuredM} m × 1.000 = ${measuredMm.toString().replace('.', ',')} mm. Supera el mínimo de seguridad (${minTh.toFixed(1).replace('.', ',')} mm), por lo que aún tiene vida útil.`
+                        : `¡Peligro! ${measuredM} m = ${measuredMm.toString().replace('.', ',')} mm, lo cual está por debajo del límite mínimo (${minTh.toFixed(1).replace('.', ',')} mm).`
+                },
+                {
+                    text: `C) Mide ${(measuredMm * 10).toString().replace('.', ',')} mm; la lectura del micrómetro es errónea.`,
+                    correct: false,
+                    fb: `Para pasar de metros a milímetros se multiplica por 1.000 (${measuredM} m × 1.000 = ${measuredMm.toString().replace('.', ',')} mm).`
+                }
+            ];
+
+            choices.forEach(ch => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left text-xs sm:text-sm p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 transition';
+                btn.textContent = ch.text;
+                btn.onclick = () => verifyChoice('q4', ch.correct, ch.fb);
+                optsContainer.appendChild(btn);
+            });
+
+            updateScore();
+        }
+
+        function verify(qId) {
+            const inputEl = document.getElementById('input-' + qId);
+            const userVal = parseFloat(inputEl.value.replace(',', '.'));
+            const fbEl = document.getElementById('fb-' + qId);
+            const statusEl = document.getElementById('status-' + qId);
+            const cardEl = document.getElementById('card-' + qId);
+
+            if (isNaN(userVal)) {
+                fbEl.className = 'text-xs p-3 rounded-xl border bg-rose-950/80 text-rose-300 border-rose-700';
+                fbEl.textContent = '⚠️ Introduce un valor numérico válido.';
+                return;
+            }
+
+            const prob = problems[qId];
+            const isCorrect = Math.abs(userVal - prob.expected) <= prob.tol;
+            solved[qId] = isCorrect;
+
+            if (isCorrect) {
+                fbEl.className = 'text-xs p-3 rounded-xl border bg-emerald-950/80 text-emerald-300 border-emerald-700';
+                fbEl.textContent = '✅ ¡Correcto! ' + prob.explanation;
+                statusEl.textContent = 'Superado ✓';
+                statusEl.className = 'text-xs font-bold text-emerald-400';
+                cardEl.classList.add('border-emerald-500/40');
+            } else {
+                fbEl.className = 'text-xs p-3 rounded-xl border bg-rose-950/80 text-rose-300 border-rose-700';
+                fbEl.textContent = `❌ Incorrecto (pusiste ${userVal}). Revisa la conversión: ${prob.explanation}`;
+                statusEl.textContent = 'Revisar ✗';
+                statusEl.className = 'text-xs font-bold text-rose-400';
+                cardEl.classList.remove('border-emerald-500/40');
+            }
+            updateScore();
+        }
+
+        function verifyChoice(qId, isCorrect, explanation) {
+            const fbEl = document.getElementById('fb-' + qId);
+            const statusEl = document.getElementById('status-' + qId);
+            const cardEl = document.getElementById('card-' + qId);
+            solved[qId] = isCorrect;
+
+            if (isCorrect) {
+                fbEl.className = 'text-xs p-3 rounded-xl border bg-emerald-950/80 text-emerald-300 border-emerald-700 mt-2';
+                fbEl.textContent = '✅ ' + explanation;
+                statusEl.textContent = 'Superado ✓';
+                statusEl.className = 'text-xs font-bold text-emerald-400';
+                cardEl.classList.add('border-emerald-500/40');
+            } else {
+                fbEl.className = 'text-xs p-3 rounded-xl border bg-rose-950/80 text-rose-300 border-rose-700 mt-2';
+                fbEl.textContent = '❌ ' + explanation;
+                statusEl.textContent = 'Revisar ✗';
+                statusEl.className = 'text-xs font-bold text-rose-400';
+                cardEl.classList.remove('border-emerald-500/40');
+            }
+            updateScore();
+        }
+
+        function updateScore() {
+            const hits = Object.values(solved).filter(Boolean).length;
+            document.getElementById('score-display').textContent = `${hits} / 4`;
+        }
+
+        function openSummaryModal() {
+            const name = document.getElementById('student-name').value.trim() || 'Alumno/a sin identificar';
+            const hits = Object.values(solved).filter(Boolean).length;
+            const grade = ((hits / 4) * 10).toFixed(1).replace('.', ',');
+
+            document.getElementById('modal-student').textContent = name;
+            document.getElementById('modal-code').textContent = sessionCode;
+            document.getElementById('modal-hits').textContent = `${hits} / 4`;
+            document.getElementById('modal-grade').textContent = `${grade} / 10`;
+
+            const modal = document.getElementById('summary-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSummaryModal() {
+            const modal = document.getElementById('summary-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('copy-toast').classList.add('hidden');
+        }
+
+        function copyReport() {
+            const name = document.getElementById('student-name').value.trim() || 'Sin nombre';
+            const hits = Object.values(solved).filter(Boolean).length;
+            const grade = ((hits / 4) * 10).toFixed(1).replace('.', ',');
+            const text = `ENTREGA ACT - UD2 (METROLOGÍA Y UNIDADES)\nAlumno/a: ${name}\nCódigo Sesión: ${sessionCode}\nAciertos: ${hits}/4\nCalificación: ${grade}/10`;
+
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+
+            document.getElementById('copy-toast').classList.remove('hidden');
+        }
+
+        window.onload = generateAllProblems;
+    </script>
+</body>
+</html>
